@@ -9,6 +9,8 @@ Input -> output (both in model-results/):
   cv_results.csv        -> cv_results.png         MSE and R²            (train_models.py)
   clf_cv_results.csv    -> clf_cv_results.png     Brier and Brier skill (train_classifiers.py)
   cancel_cv_results.csv -> cancel_cv_results.png  Brier and Brier skill (train_cancel.py)
+  all three             -> best_models.png, best_models.csv
+                           each task's winning model vs. its baseline
 A missing CSV is skipped with a message.
 
 Each chart has two panels side by side:
@@ -65,6 +67,10 @@ CHARTS = [
     ("clf_cv_results.csv", BRIER, "Classifying zero acceptance (likeness = 0)"),
     ("cancel_cv_results.csv", BRIER, "Predicting project cancellation"),
 ]
+# short task names for the best-models chart
+TASK_NAMES = {"cv_results.csv": "Acceptance rate (regression)",
+              "clf_cv_results.csv": "Zero acceptance (classification)",
+              "cancel_cv_results.csv": "Cancellation (classification)"}
 
 
 def plot_model_comparison(results, error_col, error_label, score_col, score_label,
@@ -120,7 +126,56 @@ def plot_model_comparison(results, error_col, error_label, score_col, score_labe
     print(f"Saved {path}")
 
 
+def plot_best_models(best, path):
+    """Save a two-panel chart comparing each task's winning model with its baseline.
+
+    `best` has one row per task: task, model, features, error, score,
+    base_error, base_score.
+    """
+    y = np.arange(len(best))[::-1]  # first task at the top
+    h = 0.38
+    fig, axes = plt.subplots(1, 2, figsize=(11, 1.3 * len(best) + 1.8), sharey=True)
+    panels = [(axes[0], "error", "base_error",
+               "MSE / Brier score (lower is better)"),
+              (axes[1], "score", "base_score",
+               "R² / Brier skill score (higher is better)")]
+    for ax, col, base_col, xlabel in panels:
+        ax.barh(y + h / 2, best[col], height=h * 0.9, color=COLORS[0])
+        ax.barh(y - h / 2, best[base_col], height=h * 0.9, color=BASELINE)
+        for yi, v in zip(y, best[col]):  # label only the winners' values
+            ax.annotate(f"{v:.3f}", (v, yi + h / 2), xytext=(4 if v >= 0 else -4, 0),
+                        textcoords="offset points", va="center",
+                        ha="left" if v >= 0 else "right", color=TEXT, fontsize=9)
+        ax.axvline(0, color=TEXT_2, linewidth=1)
+        ax.set_xlabel(xlabel, color=TEXT)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+        ax.margins(x=0.15)  # room for the value labels
+        ax.grid(axis="x", color=GRID, linewidth=0.8)
+        ax.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.tick_params(colors=TEXT_2, length=0)
+    labels = [f"{r.task}\n{MODEL_NAMES.get(r.model, r.model)}, {r.features}"
+              for r in best.itertuples()]
+    axes[0].set_yticks(y, labels)
+    axes[0].tick_params(axis="y", colors=TEXT)
+    fig.suptitle("Best model for each task compared with its baseline", color=TEXT,
+                 x=0.01, ha="left", fontsize=13)
+    fig.legend(handles=[Patch(color=COLORS[0], label="Best model"),
+                        Patch(color=BASELINE, label="Baseline (no features)")],
+               frameon=False, ncols=2, loc="upper right", bbox_to_anchor=(0.99, 0.995))
+    fig.text(0.01, 0.01, "Best model = highest cross-validated R² (regression) or "
+             "Brier skill score (classification), excluding the baseline. "
+             "Brier score is the MSE of predicted probabilities.",
+             color=TEXT_2, fontsize=8)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.93))
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+    print(f"Saved {path}")
+
+
 def main():
+    best_rows = []
     for csv, (err, err_label, score, score_label), title in CHARTS:
         src = RESULTS / csv
         if not src.exists():
@@ -134,6 +189,20 @@ def main():
             continue
         plot_model_comparison(results, err, err_label, score, score_label, title,
                               src.with_suffix(".png"))
+
+        # winning model (any feature set) by variance explained, plus its baseline
+        is_base = results["model"].str.startswith("baseline")
+        win = results[~is_base].sort_values(score, ascending=False).iloc[0]
+        base = results[is_base & (results["features"] == win["features"])].iloc[0]
+        best_rows.append({"task": TASK_NAMES[csv], "model": win["model"],
+                          "features": win["features"],
+                          "error": win[err], "score": win[score],
+                          "base_error": base[err], "base_score": base[score]})
+
+    if best_rows:
+        best = pd.DataFrame(best_rows)
+        best.to_csv(RESULTS / "best_models.csv", index=False)
+        plot_best_models(best, RESULTS / "best_models.png")
 
 
 if __name__ == "__main__":
