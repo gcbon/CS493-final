@@ -2,7 +2,7 @@
 
 Input : merged-data/features_with_likeness.csv  (run merge_likeness.py first)
 Output: model-results/cv_results.csv         cross-validated metrics per model and feature set
-        model-results/cv_results.png         RMSE and R² per model (bar chart)
+        model-results/cv_results.png         MSE and R² per model (bar chart)
         model-results/feature_importance.csv permutation importance (best model)
 
 GEOID is not used as a feature. With only ~400 rows, models are compared with
@@ -97,7 +97,8 @@ models = {
 }
 
 cv = RepeatedKFold(n_splits=5, n_repeats=5, random_state=SEED)
-scoring = {"r2": "r2", "rmse": "neg_root_mean_squared_error",
+scoring = {"r2": "r2", "mse": "neg_mean_squared_error",
+           "rmse": "neg_root_mean_squared_error",
            "mae": "neg_mean_absolute_error"}
 
 rows = []
@@ -107,6 +108,7 @@ for fs_name, X in feature_sets.items():
         rows.append({
             "features": fs_name, "model": name,
             "r2_mean": r["test_r2"].mean(), "r2_std": r["test_r2"].std(),
+            "mse_mean": -r["test_mse"].mean(), "mse_std": r["test_mse"].std(),
             "rmse_mean": -r["test_rmse"].mean(), "rmse_std": r["test_rmse"].std(),
             "mae_mean": -r["test_mae"].mean(),
         })
@@ -116,7 +118,7 @@ results = (pd.DataFrame(rows).sort_values(["features", "rmse_mean"])
 print(results.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 results.to_csv(OUT / "cv_results.csv", index=False)
 plot_model_comparison(
-    results, "rmse_mean", "RMSE", "r2_mean", "R²",
+    results, "mse_mean", "MSE", "r2_mean", "R²",
     "Predicting the smoothed acceptance rate (likeness)", OUT / "cv_results.png")
 
 # Feature importance for the best non-baseline model, measured on held-out data
