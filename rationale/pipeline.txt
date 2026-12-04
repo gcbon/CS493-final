@@ -1,0 +1,155 @@
+PIPELINE
+========
+Project root: C:\Users\milks\Documents\CS493 final
+Every script is run from the project root (python <script>.py). Paths below are relative to it.
+
+OVERVIEW
+--------
+ TARGET (what we predict)                          FEATURES (what we predict from)
+ ------------------------                          -------------------------------
+ all_projects.csv --> build_data_center_counties --> data_center_counties.csv
+ robert_bryce JSON --> rejections_compute_counties --> (hand-checked) rejection_counties_manual.csv
+                                   |
+                     likeness.py --+--> likenesses.csv
+
+ raw-census-data/*.csv --> merge_census --> merged_census.csv
+                           build_census_features --> census_features.csv
+ Gazetteer + election ---> add_density_and_vote --> census_features_full.csv
+
+ census_features_full + likenesses ------> merge_likeness --> features_with_likeness --> train_models / train_classifiers
+ census_features_full + data_center_counties -> merge_status --> features_with_status --> train_cancel
+
+
+1. TARGET DATA (data-center projects and rejections)
+----------------------------------------------------
+
+request_robert_bryce.py
+  Input : requests to robertbryce.com (24 pages)
+  Output: robert_bryce_datacenter.json (plus .csv and .xlsx copies)
+          The JSON is the one used downstream; it lives in raw-target-data/.
+  Note  : the script and the CSV/XLSX copies are not in the current project folder.
+
+build_data_center_counties.py
+  Inputs : raw-target-data/all_projects.csv
+           misc-raw-feature-data/2023_Gaz_counties_national.txt
+  Output : processed-target-data/data_center_counties.csv
+           columns: state, county, status, GEOID (428 rows)
+  Does not read any earlier version of its own output; it is overwritten each run.
+  Steps  : keep projects with status operational / expansion / canceled (431 rows);
+           drop rows whose county is Unknown, Multiple or Gulf of Mexico (6 rows);
+           split multi-county rows on "/", ",", ";" or "and" into one row per county;
+           convert state names to abbreviations;
+           look up the county GEOID in the Gazetteer:
+             a) a short override table (Connecticut's four old counties and the
+                former Valdez-Cordova census area, which are not in the current Gazetteer)
+             b) exact county name, case-insensitive
+             c) name without County/Parish/Borough/... suffix, only if unambiguous
+           Anything unmatched keeps a blank GEOID and is printed. Nothing is guessed.
+
+rejections_compute_counties.py
+  Inputs : raw-target-data/robert_bryce_datacenter.json
+           raw-target-data/tl_2025_us_county.zip   (county shapes)
+           processed-target-data/rejection_counties_manual.csv
+  Output : processed-target-data/rejection_counties.csv
+           columns: stateOrProvince, city, projectName, county_geoid
+  Steps  : keep only bans and moratoria (full_ban, moratorium, non_binding_moratorium);
+           look up each project's county from its coordinates;
+           fill missing county_geoid values from the manual file (existing computed
+           values are never overwritten; a project listed under several counties in
+           the manual file expands into several rows).
+  Note   : likeness.py reads rejection_counties_manual.csv directly, not this output.
+
+likeness.py
+  Inputs : processed-target-data/data_center_counties.csv
+           processed-target-data/rejection_counties_manual.csv
+  Output : processed-target-data/likenesses.csv   (columns: GEOID, likeness)
+  Steps  : drop rows without a GEOID and drop Connecticut;
+           likeness = (expansion + operational + 1) / (canceled + expansion + operational + 2)
+           per county, counting projects by status;
+           counties with a ban or moratorium are set to likeness 0, including counties
+           that have no projects.
+
+
+2. CENSUS AND OTHER FEATURES
+----------------------------
+
+merge_census.py
+  Input  : the 7 ACS 2024 tables in raw-census-data/
+           S0101, S1501, S1903, S2301, DP03, DP04, B02001
+  Outputs: merged-data/merged_census.csv        (about 3,135 counties x 2,884 columns)
+           merged-data/merged_census_labels.csv (column code -> source file -> label)
+  Steps  : join the tables on county, drop Connecticut (state FIPS 09) and Puerto Rico (72),
+           remove the label header row.
+
+build_census_features.py
+  Input  : merged-data/merged_census.csv
+  Output : merged-data/census_features.csv  (37 columns)
+           population, % under 30, % 65+, income per capita, poverty rate, race shares,
+           renter and owner shares, unemployment rate, 13 employment-sector shares,
+           7 education shares
+
+add_density_and_vote.py
+  Inputs : merged-data/census_features.csv
+           misc-raw-feature-data/2023_Gaz_counties_national.txt   (land area)
+           misc-raw-feature-data/countypres_2000-2024.csv         (2024 presidential votes)
+  Output : merged-data/census_features_full.csv  (40 columns)
+           adds land_area_sqmi, pop_density_per_sqmi, pct_dem_2024
+
+
+3. JOINING FEATURES TO TARGETS
+------------------------------
+
+merge_likeness.py
+  Inputs : merged-data/census_features_full.csv, processed-target-data/likenesses.csv
+  Output : merged-data/features_with_likeness.csv   (about 391 counties x 41 columns)
+  Join   : inner by default (only counties that have a likeness); --how left keeps all counties.
+
+merge_status.py
+  Inputs : merged-data/census_features_full.csv
+           status and GEOID columns of processed-target-data/data_center_counties.csv
+  Output : merged-data/features_with_status.csv   (about 419 rows x 41 columns)
+  Rows   : one per data-center project, each carrying its county's census features.
+
+
+4. MODELING (all outputs go to model-results/)
+----------------------------------------------
+
+train_models.py       features_with_likeness.csv  regression on likeness
+                      -> cv_results.csv, feature_importance.csv
+train_classifiers.py  features_with_likeness.csv  classify likeness == 0
+                      -> clf_cv_results.csv, clf_feature_importance.csv
+train_cancel.py       features_with_status.csv    classify canceled vs. not;
+                      cross-validation grouped by county
+                      -> cancel_cv_results.csv, cancel_feature_importance.csv
+train_models_other.py other-data/census_likeness.csv  regression on the older dataset
+                      -> other_cv_results.csv, other_feature_importance.csv
+                      (other-data/ no longer exists, so this script will not run now;
+                       its results are still in model-results/)
+
+
+MANUAL STEPS
+------------
+1. Downloading the raw data by hand:
+     - the 7 census tables from data.census.gov (ACS 2024, county level)
+     - all_projects.csv (its origin is not recorded anywhere)
+     - countypres_2000-2024.csv (its source is also not recorded)
+     - tl_2025_us_county.zip (county shapes) and the Gazetteer file
+2. GEOIDs for all_projects.csv: done by hand some time ago, partly automatically and
+   partly by typing. build_data_center_counties.py now reproduces the result exactly,
+   including the two GEOIDs that were typed in (Muscogee and Douglas, GA).
+3. Rejection counties: most of rejection_counties_manual.csv was filled in by hand,
+   because many projects have no coordinates. Edit that file to add or fix counties.
+4. Cryptocurrency-only bans: the notes say these should be removed manually from the
+   rejection list; the current scripts do not do it.
+5. Feature choices: dropping Connecticut and Puerto Rico, and the feature set in
+   build_census_features.py.
+
+
+KNOWN GAPS
+----------
+- Not in the data: Alaska (the election file uses districts, not boroughs), Connecticut's
+  old counties (census uses planning regions), Kalawao County in Hawaii.
+- rejection_counties.csv (output of rejections_compute_counties.py) is not currently in
+  processed-target-data/; rerun the script to regenerate it.
+- Electricity prices (EIA-861) are not part of the pipeline.
+- final-data/ and paper/ are empty.

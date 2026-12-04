@@ -1,0 +1,28 @@
+Find the following data for counties based on GEOID:
+
+Data about electricity prices
+
+Probably want to split data into two categories: literature verified vs throwing shit at the wall.
+
+I want the following from claude:
+Total population,Population density per sq mi,Per capita income,Median home value,Median gross rent,Owner occupied share,Vacant housing share,Labor force participation,Unemployment rate,Poverty rate,Broadband share of households,No internet access share,Employed share: Agriculture and mining,Employed share: Construction,Employed share: Manufacturing,"Employed share: Transportation, warehousing, utilities",Employed share: Information,"Employed share: Professional, scientific, management",Employed share: Public administration
+
+Not from census:
+population density (from county size)
+democrat percent
+
+from census:
+Population
+age data
+    % under 30, % over 65
+income data
+    mean or median income, poverty
+ethnicity data
+    minority share
+housing data
+    renting vs owning share
+employment data
+    unemployment, 
+    employment sector
+education data
+    highest education attained portions

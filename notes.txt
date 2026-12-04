@@ -1,0 +1,7 @@
+no fucking idea how I got the county GEOID for all_projects.csv
+    center_compute_counties relies on nonexistant lat, lon columns.
+    I remember getting most of them automatically and then manually typing the rest
+    Or maybe I didn't have to fill any in?
+For rejection counties, I definitely manually filled in most of them.
+    Need to add to the script to include previous work. Probably by joining with previous and then removing duplicates
+    For now, just placing the old data there

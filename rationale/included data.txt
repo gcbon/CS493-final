@@ -1,0 +1,18 @@
+GEOID
+Population
+Population density
+Democrat vote share
+age data
+    % under 30, % over 65
+income data
+    income per capita, 
+    poverty
+ethnicity data
+    share of each race and biracial
+housing data
+    renting vs owning share
+employment data
+    unemployment, 
+    share of employment sectors
+education data
+    share of highest education attained

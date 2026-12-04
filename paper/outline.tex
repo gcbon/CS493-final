@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[round,authoryear]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\title{Predicting Local Acceptance of Data Centers from County Characteristics\\
+       \large Research Paper Outline}
+\author{Griffen Bon}
+\date{CS493 --- Fall 2026}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+% TODO: write once results are final (about 150--200 words).
+\begin{itemize}
+  \item Question: can county demographic, economic and political characteristics
+        predict whether a community accepts or rejects data-center development?
+  \item Data: about 430 data-center projects (operational, expansion, canceled) and
+        bans/moratoria from the Data Center Rejection Database, joined to
+        ACS 2024 county features, land area and 2024 presidential vote share.
+  \item Methods: ten regressors and eight classifiers, compared with repeated
+        cross-validation.
+  \item Results: the smoothed acceptance rate is barely predictable (best
+$R^2 \approx 0.06$); whether a county's acceptance rate is zero is weakly predictable (AUC $\approx 0.60$); project
+        cancellation is moderately predictable (AUC $\approx 0.72$).
+  \item Takeaway: county census features carry some signal about cancellation but
+        cannot explain most variation in local acceptance.
+\end{itemize}
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+Data centers are being built at an unprecedented pace, largely to supply computing for artificial intelligence. Global investment in data centers nearly doubled between 2022 and 2024, reaching almost half a trillion dollars \citep{iea2025energyai}, and the largest technology companies forecast spending \$710 billion on North American data centers in 2026 alone \citep{depillis2026opposition}. This growth comes with a large and rising demand for electricity. U.S. data centers used about 4.4\% of the nation's electricity in 2023, and that share was projected to reach 6.7--12\% by 2028 \citep{shehabi2024energy}. By 2025 they consumed roughly 5--6\% of U.S. electricity, with planned and under-construction facilities expected to push that to about 12\% by 2030 \citep{smith2026energy}. Globally, data-center electricity use is projected to roughly double by 2030 \citep{iea2025energyai}. Because this demand is concentrated in specific communities, its costs (strain on the local grid, higher electricity prices and water use) fall on the places that host these facilities.
+
+At the same time as this massive buildout, there is a massive response: growing local opposition. In 2026 alone, there have been 381 local data center rejections in the United states, including 258 moratoria and full bans. Additionally, 16 states have considered statewide bans or moratoria. New York in particular has passed a statewide moratorium on data centers over 20 MW.
+        \citep{bryce2026datacenter, ncsl2026banning}.
+  \item Why it matters: developers, utilities and local governments would benefit from
+        knowing in advance where projects are likely to meet resistance.
+        This development is important to understand from a few perspectives. For developers, political pushback can often result in financial losses, both from projects being cancelled mid-development and from less favorable legislation [CITATION NEEDED]. For local governments, it's important to understand how constituents might react to a decision to accept a proposed data center.
+        
+  \item Research question: how well can publicly available county-level data predict
+        (a) a county's overall acceptance of data centers and (b) whether a specific
+        project is canceled?
+  \item Contributions:
+    \begin{enumerate}
+      \item A reproducible county-level dataset linking project outcomes and
+            rejections to census features.
+      \item An out-of-sample \emph{predictive} evaluation, complementing the
+            explanatory regressions in prior work.
+      \item Evidence on which features matter (housing tenure, manufacturing
+            employment, Democratic vote share).
+    \end{enumerate}
+  \item Roadmap of the paper.
+\end{itemize}
+
+% =====================================================================
+\section{Literature Review}
+
+\subsection{Social acceptance of energy infrastructure}
+\begin{itemize}
+  \item The three kinds of acceptance (socio-political, community and market)
+        \citep{wustenhagen2007social}.
+  \item The ``social gap'' between broad public support and local opposition
+        \citep{bell2005social}; homeowners protecting property values
+        \citep{fischel2001homevoter}.
+  \item \citet{bottu2026mismatch}: 236 utility-scale solar projects in the French
+        Alps; logistic regression and random forests.
+    \begin{itemize}
+      \item Market acceptance (where projects are proposed) is driven by economics:
+            irradiance, slope, grid proximity, land cost.
+      \item Socio-political acceptance (approval) is driven almost entirely by
+            environmental protection; socio-demographics show no measurable effect.
+      \item Relevance: the same proposed-versus-approved split motivates our
+            acceptance-rate target, and their null demographic result is a useful
+            point of comparison for our weak acceptance-rate models.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Local opposition to wind and solar}
+\begin{itemize}
+  \item Electoral backlash against wind siting in Ontario \citep{stokes2016backlash}.
+  \item How common wind opposition is in North America and what predicts it
+        \citep{stokes2023prevalence}.
+  \item Restrictive county land-use ordinances \citep{ko2023wind}; the economic cost
+        of NIMBYism \citep{jarvis2025nimby}.
+  \item The Renewable Rejection Database \citep{bryce2026renewable}, the predecessor
+        of the data-center database we use.
+  \item Relevance: renewable-energy opposition is the closest well-studied analogue
+        to data-center opposition.
+\end{itemize}
+
+\subsection{Public preferences for data-center policy}
+\begin{itemize}
+  \item \citet{zhang2026balancing}: conjoint survey of 1{,}004 Virginia residents
+        built around the state's 2024--2025 data-center bills.
+    \begin{itemize}
+      \item Broad support for oversight; strongest for visible, immediate issues
+            (underground transmission lines, siting limits, water/energy reporting,
+            public review).
+      \item Weaker support for technical issues (rate setting, environmental review).
+      \item Differences in preferences track individual characteristics (education,
+            race, age, ideology) more than region, which suggests county
+            demographics could carry signal.
+    \end{itemize}
+  \item National polling: concern about AI is bipartisan \citep{pew2025concerned}.
+\end{itemize}
+
+\subsection{Data-center siting and community opposition}
+\begin{itemize}
+  \item \citet{jacobsen2026siting}: county-level regressions of hyperscale siting and
+        documented opposition.
+    \begin{itemize}
+      \item Democratic vote share is a uniquely strong predictor of opposition,
+            even though concern about AI is bipartisan.
+      \item Data centers site in higher-income counties with lower electricity
+            prices, unlike other locally unwanted land uses.
+      \item Uses the same Bryce rejection data and MIT election returns as this
+            project, so it is the closest comparison.
+    \end{itemize}
+  \item The economic geography of data-center location
+        \citep{panfang2025cloud}; urban infrastructure and industrial legacy
+        \citep{ancona2026urban}.
+\end{itemize}
+
+\subsection{Local impacts that motivate opposition}
+\begin{itemize}
+  \item Energy and grid demand \citep{shehabi2024energy, smith2026energy,
+        iea2025energyai}.
+  \item Air-pollution and greenhouse-gas damages \citep{muller2026measuring}.
+  \item Lower nearby housing values \citep{chia2026spatial}.
+  \item Mixed local economic benefits \citep{alvarez2026datacenters, bahar2026local}.
+\end{itemize}
+
+\subsection{Gap addressed by this paper}
+\begin{itemize}
+  \item Prior work \emph{explains} siting and opposition with in-sample regressions or
+        surveys; few studies measure out-of-sample \emph{predictive} performance.
+  \item No prior work models a smoothed county-level acceptance rate that combines
+        project outcomes with bans and moratoria.
+\end{itemize}
+
+% =====================================================================
+\section{Data}
+\begin{itemize}
+  \item \textbf{Projects}: \texttt{all\_projects.csv}; 431 projects with status
+        operational, expansion or canceled; 428 county-level rows after dropping
+        unknown counties and splitting multi-county projects.
+        % TODO: document the origin of all_projects.csv
+  \item \textbf{Rejections}: bans, moratoria and non-binding moratoria from the
+        Data Center Rejection Database \citep{bryce2026datacenter}.
+  \item \textbf{Census features}: ACS 2020--2024 5-year estimates \citep{census2024acs},
+        tables S0101 (age), S1501 (education), S1903 (income), S2301 (employment),
+        DP03 (economic), DP04 (housing), B02001 (race).
+  \item \textbf{Land area}: Census Gazetteer \citep{census2023gazetteer}.
+  \item \textbf{Politics}: 2024 Democratic presidential vote share
+        \citep{mit2026election}.
+  \item Final samples: 391 counties with an acceptance rate; 419 projects with a
+        status.
+\end{itemize}
+
+\begin{table}[h]
+  \centering
+  \caption{Feature groups (40 columns). % TODO: fill in full list
+  }
+  \begin{tabular}{ll}
+    \toprule
+    Group & Features \\
+    \midrule
+    Size        & population, land area, population density \\
+    Age         & \% under 30, \% 65+ \\
+    Income      & income per capita, poverty rate \\
+    Race        & shares by race (B02001) \\
+    Housing     & \% renter-occupied, \% owner-occupied \\
+    Employment  & unemployment rate, 13 industry-sector shares \\
+    Education   & 7 attainment shares \\
+    Politics    & \% Democratic, 2024 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Methods}
+
+\subsection{Matching projects and rejections to counties}
+\begin{itemize}
+  \item Match project counties to the Gazetteer by name (exact match, then the
+        unambiguous name without its suffix, plus a small override table).
+  \item Rejections: spatial join of coordinates to TIGER county shapes, with missing
+        counties filled from a hand-checked file.
+\end{itemize}
+
+\subsection{Targets}
+\begin{itemize}
+  \item \textbf{Smoothed acceptance rate} (per county; the \texttt{likeness} column
+        in the dataset):
+  \begin{equation}
+    \hat{a}_c = \frac{E_c + O_c + 1}{C_c + E_c + O_c + 2},
+  \end{equation}
+  where $O_c$, $E_c$ and $C_c$ count operational, expansion and canceled projects
+  in county $c$. This is Laplace's rule of succession, i.e.\ the posterior mean under
+  a uniform $\mathrm{Beta}(1,1)$ prior, which shrinks counties with few projects
+  toward $0.5$. A county with a ban or moratorium gets $\hat{a}_c = 0$.
+  \item \textbf{Zero acceptance}: binary indicator $\hat{a}_c = 0$
+        (56\% of counties).
+  \item \textbf{Cancellation}: per project, canceled versus not canceled.
+\end{itemize}
+
+\subsection{Exclusions}
+\begin{itemize}
+  \item Connecticut: the ACS now uses planning regions, which do not match the
+        county codes in the project and election data.
+  \item Puerto Rico (no election data); Alaska (election results reported by
+        district, not borough).
+\end{itemize}
+
+\subsection{Models}
+\begin{itemize}
+  \item Preprocessing: $\log(1+x)$ for population, density, land area and income;
+        standardization for linear, kernel and distance-based models.
+  \item Regressors: mean baseline, Ridge, Lasso, ElasticNet, fractional logit
+        \citep{papke1996fractional}, $k$-NN, RBF SVR, random forest
+        \citep{breiman2001random}, extra trees \citep{geurts2006extremely},
+        histogram gradient boosting; predictions clipped to $[0,1]$.
+  \item Classifiers: L1 logistic regression, RBF SVC, $k$-NN, tree ensembles; class
+        weights for the imbalanced cancellation target.
+  \item Implemented in scikit-learn \citep{pedregosa2011scikit} and statsmodels.
+\end{itemize}
+
+\subsection{Evaluation}
+\begin{itemize}
+  \item Repeated 5-fold cross-validation (5 repeats); stratified for the
+        classifiers; grouped by county for cancellation, so that projects in the
+        same county never appear in both training and test folds.
+  \item Metrics: $R^2$, RMSE and MAE (regression); ROC AUC, average precision,
+        balanced accuracy and F1 (classification).
+  \item Permutation importance on held-out data for the best model.
+  \item Feature-set comparison: all features versus dropping population, density
+        and area.
+\end{itemize}
+
+% =====================================================================
+\section{Results}
+
+\subsection{Predicting the acceptance rate (regression)}
+\begin{itemize}
+  \item Best: extra trees without the size features, CV $R^2 = 0.062$
+        (held-out $R^2 = 0.084$); mean baseline $R^2 \approx -0.01$.
+  \item Linear models are close to the baseline; gradient boosting overfits
+        ($R^2 \approx -0.12$).
+  \item Top features: manufacturing employment share, owner/renter-occupied shares,
+        finance and real-estate employment share.
+\end{itemize}
+% TODO: Table from model-results/cv_results.csv
+
+\subsection{Predicting zero acceptance (classification)}
+\begin{itemize}
+  \item Best: extra trees, AUC $= 0.60 \pm 0.06$; L1 logistic regression close behind
+        (0.60).
+  \item Top features: manufacturing share, renter-occupied share, \% white,
+        public-administration share.
+\end{itemize}
+% TODO: Table from model-results/clf_cv_results.csv
+
+\subsection{Predicting cancellation}
+\begin{itemize}
+  \item Best: extra trees, AUC $= 0.72 \pm 0.06$, average precision $0.47$,
+        balanced accuracy $0.67$.
+  \item Top features: renter- and owner-occupied shares, 2024 Democratic vote share,
+        manufacturing share, high-school-graduate share.
+\end{itemize}
+% TODO: Table from model-results/cancel_cv_results.csv
+% TODO: Figure: permutation importance bar charts for the three tasks
+
+% =====================================================================
+\section{Discussion}
+\begin{itemize}
+  \item Why the acceptance rate is hard to predict: 56\% of values are exactly zero, and the
+        rest cluster at a few values (e.g.\ $2/3$ for a single operational project),
+        so the target carries little information.
+  \item Cancellation is more predictable. Housing tenure and Democratic vote share
+        appear, consistent with \citet{jacobsen2026siting} and the homevoter
+        hypothesis \citep{fischel2001homevoter}.
+  \item Compare with \citet{bottu2026mismatch}: there, too, demographics added little
+        to predicting approval, so site-level and environmental factors are likely
+        to matter more.
+  \item Compare with \citet{zhang2026balancing}: individual attitudes vary with
+        demographics, but county averages may wash that variation out.
+  \item Survivorship bias: canceled and proposed projects are recorded less
+        consistently than built ones.
+\end{itemize}
+
+% =====================================================================
+\section{Limitations}
+\begin{itemize}
+  \item Small sample (about 400 counties or projects); wide CV variance.
+  \item Undocumented origin of the project list; county codes partly entered by hand.
+  \item Cryptocurrency-only bans are not yet filtered out of the rejection list.
+  \item Coverage gaps: Connecticut, Alaska, Kalawao County (HI).
+  \item No site-level features (electricity prices, grid capacity, substations,
+        water stress, distance to homes); county aggregation hides local variation.
+  \item Features are correlated (shares that sum to 100\%), which complicates
+        reading importance scores.
+\end{itemize}
+
+% =====================================================================
+\section{Future Work}
+\begin{itemize}
+  \item Add EIA-861 electricity prices, transmission and substation proximity,
+        and drought and water-stress indices.
+  \item Tract-level or project-level features instead of county averages.
+  \item Richer labels: news coverage, public comments, social-media sentiment.
+  \item Spatial models that account for clustering of approvals and rejections.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\begin{itemize}
+  \item Restate the question and the main result: county data predict cancellation
+        moderately but county-level acceptance poorly.
+  \item Implications for developers and policymakers.
+\end{itemize}
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,429 @@
+state,county,status,GEOID
+AL,Madison County,operational,1089
+AL,Jackson County,expansion,1071
+AL,Madison County,expansion,1089
+AL,Jefferson County,operational,1073
+AL,Madison County,operational,1089
+AL,Jefferson County,operational,1073
+AL,Jefferson County,operational,1073
+AK,Anchorage Municipality,operational,2020
+AK,Valdez-Cordova Census Area,expansion,2261
+AZ,Maricopa County,expansion,4013
+AZ,Maricopa County,operational,4013
+AZ,Maricopa County,expansion,4013
+AZ,Maricopa County,operational,4013
+AZ,Maricopa County,expansion,4013
+AZ,Maricopa County,expansion,4013
+AZ,Maricopa County,operational,4013
+AZ,Maricopa County,expansion,4013
+AZ,Maricopa County,operational,4013
+AZ,Maricopa County,operational,4013
+AZ,Maricopa County,operational,4013
+AR,Pulaski County,operational,5119
+AR,Craighead County,operational,5031
+CA,Los Angeles County,operational,6037
+CA,Imperial County,canceled,6025
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Los Angeles County,operational,6037
+CA,Alameda County,expansion,6001
+CA,Los Angeles County,operational,6037
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Santa Clara County,operational,6085
+CA,Sacramento County,operational,6067
+CA,Sacramento County,operational,6067
+CA,Los Angeles County,operational,6037
+CA,Fresno County,operational,6019
+CO,El Paso,operational,8041
+CO,El Paso,expansion,8041
+CO,Denver County,operational,8031
+CO,Arapahoe,operational,8005
+CO,Denver County,operational,8031
+CT,New London County,canceled,9011
+CT,Fairfield County,operational,9001
+CT,Fairfield County,expansion,9001
+CT,New Haven County,operational,9009
+CT,Hartford County,expansion,9003
+CT,Hartford County,canceled,9003
+DE,New Castle County,operational,10003
+DE,New Castle County,operational,10003
+DE,New Castle County,operational,10003
+DE,New Castle County,operational,10003
+DE,New Castle County,operational,10003
+FL,Miami-Dade County,expansion,12086
+FL,Hillsborough County,operational,12057
+FL,Polk County,operational,12105
+FL,Miami-Dade County,operational,12086
+FL,Miami-Dade County,operational,12086
+FL,Miami-Dade County,operational,12086
+GA,Douglas,operational,13097
+GA,Newton,operational,13217
+GA,Douglas,operational,13097
+GA,Douglas,operational,13097
+GA,Fulton,operational,13121
+GA,Fulton,operational,13121
+GA,Fulton,operational,13121
+GA,Fulton,canceled,13121
+GA,Fulton,operational,13121
+HI,Honolulu County,operational,15003
+HI,Honolulu County,operational,15003
+ID,Bannock County,operational,16005
+ID,Ada County,operational,16001
+IL,DeKalb County,operational,17037
+IL,Kane County,operational,17089
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,DuPage County,operational,17043
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IL,Cook County,operational,17031
+IN,Allen County,operational,18003
+IN,Marion County,canceled,18097
+IN,Lake County,canceled,18089
+IN,Hancock County,canceled,18059
+IN,Marion County,operational,18097
+IN,Marion County,operational,18097
+IA,Pottawattamie,expansion,19155
+IA,Polk,operational,19153
+IA,Dallas,operational,19049
+MO,Jackson County,operational,29095
+MO,Jackson County,expansion,29095
+MO,Jackson County,operational,29095
+KY,Oldham County,canceled,21185
+KY,Shelby County,operational,21211
+KY,Jefferson County,operational,21111
+KY,Jefferson County,operational,21111
+KY,Jefferson County,operational,21111
+KY,Jefferson County,operational,21111
+LA,East Baton Rouge Parish,operational,22033
+LA,Orleans Parish,operational,22071
+LA,Orleans Parish,operational,22071
+LA,St. Tammany Parish,operational,22103
+LA,Caddo Parish,operational,22017
+LA,Caddo Parish,operational,22017
+ME,Cumberland County,operational,23005
+ME,Aroostook County,operational,23003
+ME,Cumberland County,operational,23005
+ME,Penobscot County,canceled,23019
+MD,Frederick County,operational,24021
+MD,Baltimore City,canceled,24510
+MA,Norfolk County,operational,25021
+MA,Worcester County,operational,25027
+MA,Suffolk County,operational,25025
+MA,Middlesex County,operational,25017
+MA,Essex County,operational,25009
+MA,Middlesex County,operational,25017
+MA,Middlesex County,operational,25017
+MA,Hampden County,operational,25013
+MA,Essex County,operational,25009
+MA,Middlesex County,operational,25017
+MI,Cass County,expansion,26027
+MI,Kent County,expansion,26081
+MI,Oakland County,operational,26125
+MI,Wayne County,expansion,26163
+MI,Oakland County,operational,26125
+MI,Livingston County,canceled,26093
+MI,Oakland County,operational,26125
+MI,Genesee County,operational,26049
+MI,Wayne County,operational,26163
+MN,Sherburne County,canceled,27141
+MN,Dakota County,canceled,27037
+MN,Sherburne County,canceled,27141
+MN,Nicollet County,canceled,27103
+MS,Madison County,expansion,28089
+MS,Oktibbeha County,operational,28105
+MS,Warren County,operational,28149
+MS,Stone County,operational,28131
+MS,Lauderdale County,operational,28075
+MS,Hinds County,operational,28049
+MS,Madison County,operational,28089
+MS,DeSoto County,operational,28033
+MO,Clay,operational,29047
+MO,Platte,operational,29165
+MO,St. Louis City,operational,29510
+MO,St. Charles,canceled,29183
+MO,Cass,canceled,29037
+MT,Cascade County,canceled,30013
+MT,Big Horn County,canceled,30003
+MT,Silver Bow County,operational,30093
+MT,Yellowstone County,operational,30111
+NE,Sarpy County,operational,31153
+NE,Douglas County,operational,31055
+NE,Sarpy County,operational,31153
+NE,Sarpy County,operational,31153
+NE,Sarpy County,operational,31153
+NE,Douglas County,operational,31055
+NE,Sarpy County,operational,31153
+NE,Lancaster County,operational,31109
+NV,Clark County,expansion,32003
+NV,Storey County,expansion,32029
+NV,Clark County,operational,32003
+NV,Storey County,operational,32029
+NV,Washoe County,operational,32031
+NV,Storey County,operational,32029
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NV,Clark County,operational,32003
+NH,Hillsborough County,operational,33011
+NH,Hillsborough County,expansion,33011
+NH,Rockingham County,operational,33015
+NH,Hillsborough County,operational,33011
+NH,Belknap County,operational,33001
+NJ,Hudson County,operational,34017
+NJ,Hudson County,operational,34017
+NJ,Middlesex County,operational,34023
+NJ,Mercer County,expansion,34021
+NJ,Middlesex County,operational,34023
+NJ,Hudson County,operational,34017
+NJ,Essex County,operational,34013
+NJ,Middlesex County,operational,34023
+NJ,Middlesex County,operational,34023
+NJ,Middlesex County,operational,34023
+NJ,Middlesex County,operational,34023
+NJ,Essex County,operational,34013
+NJ,Middlesex County,operational,34023
+NJ,Morris County,operational,34027
+NJ,Morris County,operational,34027
+NJ,Morris County,operational,34027
+NJ,Hudson County,operational,34017
+NJ,Hudson County,operational,34017
+NJ,Hudson County,operational,34017
+NJ,Middlesex County,operational,34023
+NM,Valencia County,expansion,35061
+NM,Bernalillo County,operational,35001
+NM,Bernalillo County,operational,35001
+NM,Bernalillo County,operational,35001
+NY,Rockland County,operational,36087
+NY,Erie County,operational,36029
+NY,Niagara County,expansion,36063
+NY,Niagara County,operational,36063
+NY,Erie County,expansion,36029
+NY,New York County,operational,36061
+NJ,Hudson County,expansion,34017
+NY,Erie County,operational,36029
+NC,Caldwell County,expansion,37027
+NC,Catawba County,operational,37035
+NC,Rutherford County,operational,37161
+NC,Guilford County,canceled,37081
+NC,Iredell County,canceled,37097
+NC,Wake County,canceled,37183
+NC,Durham County,operational,37063
+NC,Durham County,canceled,37063
+NC,Durham County,operational,37063
+NC,Wake County,operational,37183
+ND,Dickey County,expansion,38021
+ND,Stutsman County,operational,38093
+ND,Williams County,operational,38105
+ND,Grand Forks County,operational,38035
+ND,Burleigh County,operational,38015
+OH,Franklin County,expansion,39049
+OH,Fairfield County,expansion,39045
+OH,Franklin County,operational,39049
+OH,Delaware County,operational,39041
+OK,Mayes County,expansion,40097
+OK,Muskogee County,expansion,40101
+OK,Oklahoma County,operational,40109
+OK,Oklahoma County,operational,40109
+OR,Crook County,operational,41013
+OR,Crook County,expansion,41013
+OR,Wasco County,expansion,41065
+OR,Morrow County,expansion,41049
+OR,Washington County,expansion,41067
+OR,Washington County,operational,41067
+OR,Washington County,expansion,41067
+OR,Washington County,operational,41067
+OR,Washington County,expansion,41067
+OR,Multnomah County,operational,41051
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+RI,Washington County,operational,44009
+SC,Berkeley County,expansion,45015
+SC,Richland County,expansion,45079
+SD,Deuel County,canceled,46039
+SD,Minnehaha County,operational,46099
+SD,Minnehaha County,operational,46099
+SD,Minnehaha County,operational,46099
+TN,Sumner County,operational,47165
+TN,Montgomery County,operational,47125
+TN,Shelby County,expansion,47157
+TN,Hamilton County,operational,47065
+TN,Williamson County,operational,47187
+TN,Williamson County,operational,47187
+TN,Williamson County,operational,47187
+TX,Taylor County,operational,48441
+TX,Ellis County,operational,48139
+TX,Ellis County,operational,48139
+TX,Tarrant County,operational,48439
+TX,Bexar County,expansion,48029
+TX,Dallas County,operational,48113
+TX,Bexar County,operational,48029
+TX,Dallas County,expansion,48113
+TX,Dallas County,operational,48113
+UT,Utah County,operational,49049
+UT,Salt Lake County,operational,49035
+UT,Salt Lake County,operational,49035
+UT,Salt Lake County,operational,49035
+UT,Salt Lake County,operational,49035
+UT,Salt Lake County,operational,49035
+VT,Rutland County,operational,50021
+VT,Chittenden County,operational,50007
+VT,Chittenden County,operational,50007
+VT,Chittenden County,operational,50007
+VA,Louisa County,canceled,51109
+VA,Culpeper County,operational,51047
+VA,Prince William County,canceled,51153
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Prince William County,operational,51153
+VA,Henrico County,operational,51087
+VA,Henrico County,operational,51087
+VA,Henrico County,expansion,51087
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+VA,Loudoun County,operational,51107
+WA,Walla Walla County,canceled,53071
+WA,Walla Walla County,canceled,53071
+WA,Grant County,operational,53025
+WA,Grant County,operational,53025
+WA,Grant County,operational,53025
+WA,Grant County,operational,53025
+WA,Grant County,operational,53025
+WA,Grant County,operational,53025
+WA,King County,operational,53033
+WA,King County,operational,53033
+WA,King County,operational,53033
+WA,King County,operational,53033
+WA,King County,operational,53033
+WA,King County,operational,53033
+WV,Berkeley County,operational,54003
+WV,Kanawha County,operational,54039
+WV,Morgan County,operational,54065
+WI,Racine County,operational,55101
+WI,Racine County,canceled,55101
+WI,Dane County,canceled,55025
+WI,Dane County,operational,55025
+WY,Laramie County,expansion,56021
+TX,Reeves County,expansion,48389
+NM,Socorro County,canceled,35053
+PA,Lebanon County,canceled,42075
+OH,Cuyahoga County,canceled,39035
+CA,Riverside County,canceled,6065
+MS,Madison County,expansion,28089
+OK,Wagoner County,canceled,40145
+VA,Prince William County,canceled,51153
+VA,Mecklenburg County,expansion,51117
+ME,Franklin County,canceled,23007
+AL,Lee County,expansion,1081
+AL,Jefferson County,expansion,1073
+AR,Clark County,canceled,5019
+CA,Los Angeles County,canceled,6037
+FL,Palm Beach County,canceled,12099
+FL,St. Lucie County,canceled,12111
+FL,Okeechobee County,canceled,12093
+FL,Martin County,canceled,12085
+FL,Citrus County,canceled,12017
+GA,Carroll,canceled,13045
+GA,Crawford,operational,13079
+ID,Bannock County,canceled,16005
+IL,Tazewell County,canceled,17179
+IL,Madison County,canceled,17119
+KS,Johnson County,canceled,20091
+KS,Johnson County,canceled,20091
+ME,Androscoggin County,canceled,23001
+MD,Harford County,canceled,24025
+MA,Middlesex County,expansion,25017
+MA,Middlesex County,operational,25017
+MA,Middlesex County,operational,25017
+MA,Suffolk County,operational,25025
+MA,Suffolk County,operational,25025
+MI,Macomb County,canceled,26099
+MI,Wayne County,canceled,26163
+MI,Ingham County,canceled,26065
+MI,Kalamazoo County,canceled,26077
+MI,Kalkaska County,canceled,26079
+MN,Nobles County,canceled,27105
+MT,Missoula County,canceled,30063
+MT,Silver Bow County,canceled,30093
+NH,Rockingham County,canceled,33015
+NJ,Middlesex,canceled,34023
+NJ,Gloucester,canceled,34015
+NJ,Gloucester County,canceled,34015
+NJ,Monmouth,expansion,34025
+NJ,Gloucester County,canceled,34015
+NY,St. Lawrence County,expansion,36089
+OR,Washington County,expansion,41067
+PA,Luzerne County,canceled,42079
+PA,Chester County,canceled,42029
+PA,Lehigh County,canceled,42077
+PA,Lackawanna County,canceled,42069
+RI,Providence County,operational,44007
+RI,Providence County,operational,44007
+SC,Marion County,canceled,45067
+SC,Spartanburg County,canceled,45083
+SC,Newberry County,canceled,45071
+SC,Union County,canceled,45087
+SC,Kershaw County,canceled,45055
+TX,Hays County,canceled,48209
+TX,Williamson County,canceled,48491
+UT,Utah County,canceled,49049
+VT,Lamoille County,operational,50015
+VT,Franklin County,canceled,50011
+WI,Grant County,canceled,55043
+NJ,Sussex County,canceled,34037
+SC,Horry County,operational,45051
+AL,Morgan County,canceled,1103
+AZ,Maricopa County,expansion,4013
+CA,Los Angeles County,canceled,6037
+FL,Orange County,expansion,12095
+GA,Muscogee,expansion,13215
+GA,Douglas,canceled,13097
+HI,Hawaii County,operational,15001
+IL,Ogle County,canceled,17141
+IL,Cook County,canceled,17031
+IL,Kendall County,canceled,17093
+KY,Fayette County,expansion,21067
+KY,Marshall County,operational,21157
+MD,Baltimore County,operational,24005
+MD,Anne Arundel County,operational,24003
+MD,Prince George's County,operational,24033
+MA,Hampden County,canceled,25013
+MI,Washtenaw County,canceled,26161
+MN,Hennepin County,expansion,27053
+MO,Buchanan County,canceled,29021
+NE,Hall County,operational,31079
+NY,Niagara County,expansion,36063
+NC,Edgecombe County,canceled,37065
+NC,Mecklenburg County,expansion,37119
+OR,Deschutes County,canceled,41017
+PA,Lehigh County,operational,42077
+PA,Mercer County,expansion,42085
+PA,Venango County,expansion,42121
+TN,Washington County,canceled,47179
+VA,Loudoun County,expansion,51107
+VA,Loudoun County,operational,51107
+VA,Prince William County,canceled,51153
+WI,Milwaukee County,canceled,55079
+WI,Kewaunee County,canceled,55061
