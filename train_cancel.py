@@ -9,8 +9,10 @@ Target: canceled = (status == "canceled"); operational and expansion are
 the negative class. One row = one project, but a county can have several
 projects, so cross-validation is grouped by GEOID (a county never appears in
 both train and test), repeated over 5 shuffles and stratified on the target.
-Positive class is rare (~22%), so models use class weights where supported and
-are scored mainly by ROC AUC and average precision.
+Positive class is rare (~22%). Models are unweighted, so predicted probabilities
+stay calibrated to the true base rate; they are scored mainly by ROC AUC and
+average precision. Balanced accuracy and F1 use the 0.5 cutoff, which few
+projects reach, so those two metrics will be low.
 """
 import warnings
 from pathlib import Path
@@ -53,21 +55,17 @@ print(f"{len(X_all)} projects in {groups.nunique()} counties, "
 scaled = lambda m: make_pipeline(StandardScaler(), m)
 models = {
     "baseline_prior": DummyClassifier(strategy="prior"),
-    "logistic_l2": scaled(LogisticRegression(C=0.1, class_weight="balanced", max_iter=2000)),
-    "logistic_l1": scaled(LogisticRegression(C=0.1, penalty="l1", solver="liblinear",
-                                             class_weight="balanced")),
+    "logistic_l2": scaled(LogisticRegression(C=0.1, max_iter=2000)),
+    "logistic_l1": scaled(LogisticRegression(C=0.1, penalty="l1", solver="liblinear")),
     "knn": scaled(KNeighborsClassifier(n_neighbors=15)),
-    "svc_rbf": scaled(SVC(C=1.0, probability=True, class_weight="balanced",
-                          random_state=SEED)),
+    "svc_rbf": scaled(SVC(C=1.0, probability=True, random_state=SEED)),
     "random_forest": RandomForestClassifier(
-        n_estimators=300, min_samples_leaf=3, class_weight="balanced_subsample",
-        n_jobs=-1, random_state=SEED),
+        n_estimators=300, min_samples_leaf=3, n_jobs=-1, random_state=SEED),
     "extra_trees": ExtraTreesClassifier(
-        n_estimators=300, min_samples_leaf=3, class_weight="balanced_subsample",
-        n_jobs=-1, random_state=SEED),
+        n_estimators=300, min_samples_leaf=3, n_jobs=-1, random_state=SEED),
     "hist_gradient_boosting": HistGradientBoostingClassifier(
         max_iter=200, learning_rate=0.05, max_leaf_nodes=10, l2_regularization=1.0,
-        class_weight="balanced", random_state=SEED),
+        random_state=SEED),
 }
 
 # 5 repeats of grouped, stratified 5-fold CV
