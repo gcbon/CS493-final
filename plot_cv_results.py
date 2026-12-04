@@ -29,7 +29,6 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.ticker import MaxNLocator
 
 RESULTS = Path("model-results")
 
@@ -57,6 +56,10 @@ MODEL_NAMES = {
     "hist_gradient_boosting": "Gradient boosting",
 }
 
+# Fixed x-axis ranges and ticks, shared by every chart so they can be compared
+ERROR_RANGE, ERROR_TICKS = (0, 0.3), [0, 0.1, 0.2, 0.3]
+SCORE_RANGE, SCORE_TICKS = (-0.4, 0.2), [-0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2]
+
 BRIER = ("brier", "Brier score", "brier_skill", "Brier skill score (variance explained)")
 # csv name, (error column, error label, score column, score label), chart title
 CHARTS = [
@@ -80,9 +83,15 @@ def plot_model_comparison(results, error_col, error_label, score_col, score_labe
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 0.45 * len(order) + 1.8),
                              sharey=True)
-    panels = [(axes[0], error_col, f"{error_label} (lower is better)"),
-              (axes[1], score_col, f"{score_label} (higher is better)")]
-    for ax, col, xlabel in panels:
+    panels = [(axes[0], error_col, f"{error_label} (lower is better)",
+               ERROR_RANGE, ERROR_TICKS),
+              (axes[1], score_col, f"{score_label} (higher is better)",
+               SCORE_RANGE, SCORE_TICKS)]
+    for ax, col, xlabel, xlim, ticks in panels:
+        outside = results[(results[col] < xlim[0]) | (results[col] > xlim[1])]
+        for _, r in outside.iterrows():
+            print(f"  warning: {r['model']} ({r['features']}) {col} = {r[col]:.3f} "
+                  f"is outside the axis range {xlim} and will be cut off")
         for i, fs in enumerate(feature_sets):
             sub = results[results["features"] == fs].set_index("model").loc[order]
             colors = [BASELINE if b else COLORS[i % len(COLORS)] for b in is_base]
@@ -93,7 +102,8 @@ def plot_model_comparison(results, error_col, error_label, score_col, score_labe
         ax.axvline(base_value, color=TEXT_2, linewidth=1.2, linestyle="--")
         ax.axvline(0, color=TEXT_2, linewidth=1)
         ax.set_xlabel(xlabel, color=TEXT)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))  # keep tick labels apart
+        ax.set_xlim(xlim)
+        ax.set_xticks(ticks)
         ax.grid(axis="x", color=GRID, linewidth=0.8)
         ax.set_axisbelow(True)
         for side in ("top", "right", "left"):
@@ -114,7 +124,7 @@ def plot_model_comparison(results, error_col, error_label, score_col, score_labe
     fig.text(0.01, 0.01, "Bars: mean over cross-validation folds. "
              "Gray bars and dashed line: baseline model, which uses no features.",
              color=TEXT_2, fontsize=8)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+    fig.tight_layout(rect=(0, 0.03, 1, 0.95), w_pad=4)  # gap between the panels
     fig.savefig(path, dpi=200)
     plt.close(fig)
     print(f"Saved {path}")
