@@ -1,9 +1,20 @@
-"""Shared plotting helper for the train_*.py scripts.
+"""Draw model-comparison charts from the saved cross-validation results.
 
-plot_model_comparison() draws one figure with two panels side by side:
+Run after any of the train_*.py scripts; this only reads their CSV output, so
+chart design changes never require re-running the models.
+
+    python plot_cv_results.py
+
+Input -> output (both in model-results/):
+  cv_results.csv        -> cv_results.png         MSE and R²            (train_models.py)
+  clf_cv_results.csv    -> clf_cv_results.png     Brier and Brier skill (train_classifiers.py)
+  cancel_cv_results.csv -> cancel_cv_results.png  Brier and Brier skill (train_cancel.py)
+A missing CSV is skipped with a message.
+
+Each chart has two panels side by side:
   left : cross-validated error for each model (lower is better)
   right: cross-validated variance explained (higher is better; 0 = no better than
-         predicting the mean)
+         the baseline's constant prediction)
 Each model gets one bar per feature set. The baseline model (which uses no
 features) is drawn in gray, with a dashed line at its value in each panel, so
 every other model can be read against it.
@@ -15,9 +26,12 @@ import matplotlib
 matplotlib.use("Agg")  # write files only, never open a window
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
+
+RESULTS = Path("model-results")
 
 # Categorical slots 1-2 (blue, orange) of a colorblind-checked palette
 COLORS = ["#257de0", "#f47230"]
@@ -43,13 +57,14 @@ MODEL_NAMES = {
     "hist_gradient_boosting": "Gradient boosting",
 }
 
-
-def brier_skill_score(estimator, X, y):
-    """Classifier analogue of R²: the share of the 0/1 target's variance explained
-    by the predicted probabilities, 1 - Brier / Brier(predicting the mean).
-    Usable directly as a `scoring` entry in cross_validate."""
-    from sklearn.metrics import r2_score
-    return r2_score(y, estimator.predict_proba(X)[:, 1])
+BRIER = ("brier", "Brier score", "brier_skill", "Brier skill score (variance explained)")
+# csv name, (error column, error label, score column, score label), chart title
+CHARTS = [
+    ("cv_results.csv", ("mse_mean", "MSE", "r2_mean", "R²"),
+     "Predicting the smoothed acceptance rate (likeness)"),
+    ("clf_cv_results.csv", BRIER, "Classifying zero acceptance (likeness = 0)"),
+    ("cancel_cv_results.csv", BRIER, "Predicting project cancellation"),
+]
 
 
 def plot_model_comparison(results, error_col, error_label, score_col, score_label,
@@ -100,7 +115,26 @@ def plot_model_comparison(results, error_col, error_label, score_col, score_labe
              "Gray bars and dashed line: baseline model, which uses no features.",
              color=TEXT_2, fontsize=8)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200)
     plt.close(fig)
     print(f"Saved {path}")
+
+
+def main():
+    for csv, (err, err_label, score, score_label), title in CHARTS:
+        src = RESULTS / csv
+        if not src.exists():
+            print(f"Skipping {src}: not found (run the matching train_*.py first)")
+            continue
+        results = pd.read_csv(src)
+        missing = {err, score} - set(results.columns)
+        if missing:
+            print(f"Skipping {src}: missing column(s) {sorted(missing)} "
+                  f"(re-run the matching train_*.py to regenerate it)")
+            continue
+        plot_model_comparison(results, err, err_label, score, score_label, title,
+                              src.with_suffix(".png"))
+
+
+if __name__ == "__main__":
+    main()

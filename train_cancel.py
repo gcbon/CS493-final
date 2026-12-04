@@ -2,8 +2,8 @@
 
 Input : merged-data/features_with_status.csv   (run merge_status.py first)
 Output: model-results/cancel_cv_results.csv, cancel_feature_importance.csv
-        model-results/cancel_cv_results.png  Brier score and Brier skill score per model
-        (Brier skill score = R² on the 0/1 target using predicted probabilities)
+        (includes Brier score and Brier skill score = R² on the 0/1 target using
+        predicted probabilities). Chart the results with plot_cv_results.py.
 
 Target: canceled = (status == "canceled"); operational and expansion are
 the negative class. One row = one project, but a county can have several
@@ -29,7 +29,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from plot_results import brier_skill_score, plot_model_comparison
+from model_metrics import brier_skill_score
 
 warnings.filterwarnings("ignore")
 SEED = 42
@@ -96,10 +96,6 @@ results = (pd.DataFrame(rows).sort_values(["features", "auc"], ascending=[True, 
 print(f"(baseline average precision = canceled share = {y.mean():.3f})")
 print(results.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 results.to_csv(OUT / "cancel_cv_results.csv", index=False)
-plot_model_comparison(
-    results, "brier", "Brier score",
-    "brier_skill", "Brier skill score (variance explained)",
-    "Predicting project cancellation", OUT / "cancel_cv_results.png")
 
 top = results[results["model"] != "baseline_prior"].sort_values(
     "auc", ascending=False).iloc[0]

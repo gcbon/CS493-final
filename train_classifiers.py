@@ -2,7 +2,7 @@
 
 Input : merged-data/features_with_likeness.csv  (run merge_likeness.py first)
 Output: model-results/clf_cv_results.csv, clf_feature_importance.csv
-        model-results/clf_cv_results.png  Brier score and Brier skill score per model
+Chart the results with plot_cv_results.py.
 
 Brier score = mean squared error of the predicted probability; Brier skill score
 = 1 - Brier / Brier of always predicting the base rate, i.e. R² on the 0/1 target.
@@ -28,7 +28,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from plot_results import brier_skill_score, plot_model_comparison
+from model_metrics import brier_skill_score
 
 warnings.filterwarnings("ignore")
 SEED = 42
@@ -87,10 +87,6 @@ results = (pd.DataFrame(rows).sort_values(["features", "auc"], ascending=[True, 
            .reset_index(drop=True))
 print(results.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 results.to_csv(OUT / "clf_cv_results.csv", index=False)
-plot_model_comparison(
-    results, "brier", "Brier score",
-    "brier_skill", "Brier skill score (variance explained)",
-    "Classifying zero acceptance (likeness = 0)", OUT / "clf_cv_results.png")
 
 top = results[results["model"] != "baseline_majority"].sort_values(
     "auc", ascending=False).iloc[0]

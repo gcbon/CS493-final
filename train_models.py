@@ -2,11 +2,11 @@
 
 Input : merged-data/features_with_likeness.csv  (run merge_likeness.py first)
 Output: model-results/cv_results.csv         cross-validated metrics per model and feature set
-        model-results/cv_results.png         MSE and R² per model (bar chart)
         model-results/feature_importance.csv permutation importance (best model)
 
 GEOID is not used as a feature. With only ~400 rows, models are compared with
 repeated 5-fold cross-validation rather than a single train/test split.
+Chart the results with plot_cv_results.py.
 """
 from pathlib import Path
 
@@ -27,7 +27,6 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
-from plot_results import plot_model_comparison
 
 warnings.filterwarnings("ignore")
 
@@ -117,9 +116,6 @@ results = (pd.DataFrame(rows).sort_values(["features", "rmse_mean"])
            .reset_index(drop=True))
 print(results.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
 results.to_csv(OUT / "cv_results.csv", index=False)
-plot_model_comparison(
-    results, "mse_mean", "MSE", "r2_mean", "R²",
-    "Predicting the smoothed acceptance rate (likeness)", OUT / "cv_results.png")
 
 # Feature importance for the best non-baseline model, measured on held-out data
 top = results[results["model"] != "baseline_mean"].sort_values("r2_mean", ascending=False).iloc[0]
