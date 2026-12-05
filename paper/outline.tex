@@ -73,13 +73,7 @@ Public acceptance can be split into three categories: market, community, and soc
         \citep{wustenhagen2007social}.
 
 \begin{itemize}
-  \item \citet{wustenhagen2007social} introduce this triangle in a special issue on
-        renewable-energy acceptance. They stress that community acceptance depends
-        on procedural justice (whether residents have a fair say), distributional
-        justice (who bears the costs and who gets the benefits) and trust in the
-        developer. Our two targets map onto two corners: cancellation captures
-        community and socio-political resistance to specific projects, and bans
-        and moratoria capture socio-political acceptance at the jurisdiction level.
+  \item \citet{wustenhagen2007social} introduce this triangle in a special issue on renewable-energy acceptance. They stress that community acceptance depends on procedural justice (whether residents have a fair say), distributional justice (who bears the costs and who gets the benefits) and trust in the developer. Our two targets map onto two corners: cancellation captures community and socio-political resistance to specific projects, and bans and moratoria capture socio-political acceptance at the jurisdiction level.
   \item \citet{bell2005social} name the ``social gap'': national polls show strong
         support for wind power, yet many local wind-farm applications fail. They
         offer three explanations.
@@ -275,27 +269,25 @@ while their costs are local.
         \citep{zhang2026balancing}; none measures how well these features
         \emph{predict} outcomes for counties or projects the model has not seen.
   \item No prior work models a smoothed county-level acceptance rate that combines
-        project outcomes with bans and moratoria, or predicts the cancellation of
-        individual data-center projects.
+        project outcomes with bans and moratoria.
 \end{itemize}
 
 % =====================================================================
 \section{Data}
-\begin{itemize}
-  \item \textbf{Projects}: \texttt{all\_projects.csv}; projects with status
-        operational, expansion or canceled, matched to counties.
-        After dropping unknown counties and splitting multi-county projects:
-        419 project rows in 227 counties, 92 (22\%) canceled.
-        % TODO: document the origin of all_projects.csv
-  \item \textbf{Rejections}: bans, moratoria and non-binding moratoria from the
-        Data Center Rejection Database \citep{bryce2026datacenter}, reduced to one
-        row per county however many restrictions it has.
-  \item \textbf{Census features}: ACS 2020--2024 5-year estimates \citep{census2024acs},
+\textbf{Projects}: Data on project statuses were collected from the Server Country Project Database, which documents various data about data centers. The data were used to create a list of project counties and statuses
+
+\textbf{Rejections}: Data on data center bans and moratoria were collected from the Robert Bryce Data Center Rejection Database \citep{bryce2026datacenter}, which documents government opposition to data centers.  The data were used to create a list of all counties with bans and moratoria.
+
+\textbf{Census features}: Census data were collected from ACS 2020--2024 5-year estimates \citep{census2024acs},
         tables S0101 (age), S1501 (education), DP03 (income, poverty, unemployment,
-        industry), DP04 (housing tenure), B02001 (race).
-  \item \textbf{Land area}: Census Gazetteer \citep{census2023gazetteer}.
-  \item \textbf{Politics}: 2024 Democratic share of all presidential votes
-        \citep{mit2026election}.
+        industry), DP04 (housing tenure), B02001 (race). The data were used as model features.
+
+\textbf{Land area}: Data on land area were collected from the Census Gazetteer \citep{census2023gazetteer}, which documents land, water, and total area for each county. The data were used to determine county population density.
+
+\textbf{Politics}: Data on political affiliation were collected from the MIT Election Lab Presidential Votes dataset
+\citep{mit2026election}, which tracks vote numbers for each presidential candidate from each county. The data were used to determine Democrat vote share for each county.
+
+\begin{itemize}
   \item Final samples: 411 counties with a likeness value (244 of them, 59\%, at 0);
         419 projects with a status.
 \end{itemize}
@@ -336,15 +328,11 @@ while their costs are local.
 % =====================================================================
 \section{Methods}
 
+% TALK ABOUT FILTERING STATUSES
+
 \subsection{Matching projects and rejections to counties}
-\begin{itemize}
-  \item Match project counties to the Gazetteer by name (exact match, then the
-        unambiguous name without its suffix, plus a small override table).
-  \item Rejections: spatial join of coordinates to TIGER county shapes, with missing
-        counties filled from a hand-checked file.
-  \item Two rejection GEOIDs do not match the feature data: 02261 (Alaska,
-        excluded) and 13925 (not a valid Georgia county code; to be fixed).
-\end{itemize}
+Projects are matched to counties by name using the Gazetteer first by exact match, then by exact match without suffix, and finally by a small manual override table.
+Rejections are matched to counties by coordinates using the TIGER county shapes, with missing counties filled from a hand-checked file.
 
 \subsection{Targets}
 \begin{itemize}
