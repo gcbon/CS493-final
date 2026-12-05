@@ -42,32 +42,30 @@ Data centers are being built at an unprecedented pace, largely to supply computi
 
 At the same time as this massive buildout, there is a massive response: growing local opposition. In 2026 alone, there have been 381 local data center rejections in the United states, including 258 moratoria and full bans. Additionally, 16 states have considered statewide bans or moratoria. New York in particular has passed a statewide moratorium on data centers over 20 MW.
         \citep{bryce2026datacenter, ncsl2026banning}.
-  \item Why it matters: developers, utilities and local governments would benefit from
-        knowing in advance where projects are likely to meet resistance.
-        This development is important to understand from a few perspectives. For developers, political pushback can often result in financial losses, both from projects being cancelled mid-development and from less favorable legislation [CITATION NEEDED]. For local governments, it's important to understand how constituents might react to a decision to accept a proposed data center.
-        
-  \item Research question: how well can publicly available county-level data predict
-        (a) a county's overall acceptance of data centers and (b) whether a specific
-        project is canceled?
-  \item Contributions:
-    \begin{enumerate}
+
+This development is important to understand from two perspectives. For developers, political pushback can often result in financial losses, both from projects being cancelled mid-development and from less favorable legislation [CITATION NEEDED]. For local governments, it's important to understand how constituents might react to a decision to accept a proposed data center.
+
+Research question: how well can publicly available county-level data predict a county's probability of rejecing a data center?
+
+
+\begin{enumerate}
       \item A reproducible county-level dataset linking project outcomes and
             rejections to census features.
       \item An out-of-sample \emph{predictive} evaluation, complementing the
             explanatory regressions in prior work.
       \item Evidence on which features matter (housing tenure, manufacturing
             employment, Democratic vote share).
-    \end{enumerate}
-  \item Roadmap of the paper.
-\end{itemize}
+\end{enumerate}
 
 % =====================================================================
 \section{Literature Review}
 
-\subsection{Social acceptance of energy infrastructure}
-\begin{itemize}
-  \item The three kinds of acceptance (socio-political, community and market)
+\subsection{Public acceptance of energy infrastructure}
+
+Public acceptance can be split into three categories: market, community, and socio-political. Market acceptance is the degree to which developers consider a location financially attractive. Community acceptance is the degree to which the local community supports the project. Socio-political acceptance is the degree to which political authorities permit construction of a project. 
         \citep{wustenhagen2007social}.
+        
+\begin{itemize}
   \item The ``social gap'' between broad public support and local opposition
         \citep{bell2005social}; homeowners protecting property values
         \citep{fischel2001homevoter}.
