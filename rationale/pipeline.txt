@@ -16,7 +16,7 @@ OVERVIEW
                            build_census_features --> census_features.csv
  Gazetteer + election ---> add_density_and_vote --> census_features_full.csv
 
- census_features_full + likenesses ------> merge_likeness --> features_with_likeness --> train_models / train_classifiers
+ census_features_full + likenesses ------> merge_likeness --> features_with_likeness --> train_models
  census_features_full + data_center_counties -> merge_status --> features_with_status --> train_cancel
 
 
@@ -116,8 +116,6 @@ merge_status.py
 
 train_models.py       features_with_likeness.csv  regression on likeness
                       -> cv_results.csv, feature_importance.csv
-train_classifiers.py  features_with_likeness.csv  classify likeness == 0
-                      -> clf_cv_results.csv, clf_feature_importance.csv
 train_cancel.py       features_with_status.csv    classify canceled vs. not;
                       cross-validation grouped by county
                       -> cancel_cv_results.csv, cancel_feature_importance.csv

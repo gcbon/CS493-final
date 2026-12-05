@@ -1,4 +1,3 @@
 task,model,features,error,score,base_error,base_score
-Acceptance rate (regression),extra_trees,no population/density/area,0.0961966128985991,0.0618078585451307,0.1036515156214382,-0.010011241264163
-Zero acceptance (classification),extra_trees,no population/density/area,0.2383428847412231,0.0313613720717248,0.2460765504821002,-5.1893763664976334e-05
+Acceptance rate (regression),extra_trees,no population/density/area,0.0948423614862253,0.0591262209676623,0.1025659511520958,-0.0164264404923783
 Cancellation (classification),extra_trees,no population/density/area,0.1557275659035693,0.0906562565519651,0.171376023540895,-0.0002837790545071

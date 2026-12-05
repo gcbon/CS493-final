@@ -7,7 +7,6 @@ chart design changes never require re-running the models.
 
 Input -> output (both in model-results/):
   cv_results.csv        -> cv_results.png         MSE and R²            (train_models.py)
-  clf_cv_results.csv    -> clf_cv_results.png     Brier and Brier skill (train_classifiers.py)
   cancel_cv_results.csv -> cancel_cv_results.png  Brier and Brier skill (train_cancel.py)
   all three             -> best_models.png, best_models.csv
                            each task's winning model vs. its baseline
@@ -64,12 +63,10 @@ BRIER = ("brier", "Brier score", "brier_skill", "Brier skill score (variance exp
 CHARTS = [
     ("cv_results.csv", ("mse_mean", "MSE", "r2_mean", "R²"),
      "Predicting the smoothed acceptance rate (likeness)"),
-    ("clf_cv_results.csv", BRIER, "Classifying zero acceptance (likeness = 0)"),
     ("cancel_cv_results.csv", BRIER, "Predicting project cancellation"),
 ]
 # short task names for the best-models chart
 TASK_NAMES = {"cv_results.csv": "Acceptance rate (regression)",
-              "clf_cv_results.csv": "Zero acceptance (classification)",
               "cancel_cv_results.csv": "Cancellation (classification)"}
 
 

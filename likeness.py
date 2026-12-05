@@ -23,7 +23,7 @@ df_proj = df_proj[df_proj["GEOID"] // 1000 != 9]
 df_rej = df_rej[df_rej["county_geoid"] // 1000 != 9]
 
 #prune to relevant data
-df_rej = df_rej[["county_geoid"]]
+df_rej = df_rej[["county_geoid"]].drop_duplicates()  # one row per county, however many bans
 df_proj = df_proj[["status","GEOID"]]
 
 #convert df_proj to likeness values
