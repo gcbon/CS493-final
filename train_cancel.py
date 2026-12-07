@@ -38,19 +38,25 @@ SEED = 42
 OUT = Path("model-results")
 OUT.mkdir(exist_ok=True)
 
+SIZE_COLS = ["population", "pop_density_per_sqmi", "land_area_sqmi"]
+
+
+def prepare_features(df):
+    """County feature table -> model inputs (drops IDs/target, log-scales skewed columns)."""
+    X = df.drop(columns=["GEOID", "status"], errors="ignore")
+    for c in SIZE_COLS + ["income_per_capita"]:
+        X[c] = np.log1p(X[c])
+    return X
+
+
 df = pd.read_csv("merged-data/features_with_status.csv", dtype={"GEOID": str})
 y = (df["status"] == "canceled").astype(int)
 groups = df["GEOID"]
-X_all = df.drop(columns=["GEOID", "status"])
-for c in ["population", "pop_density_per_sqmi", "land_area_sqmi", "income_per_capita"]:
-    X_all[c] = np.log1p(X_all[c])
+X_all = prepare_features(df)
 feature_sets = {
     "all features": X_all,
-    "no population/density/area": X_all.drop(
-        columns=["population", "pop_density_per_sqmi", "land_area_sqmi"]),
+    "no population/density/area": X_all.drop(columns=SIZE_COLS),
 }
-print(f"{len(X_all)} projects in {groups.nunique()} counties, "
-      f"{X_all.shape[1]} features, canceled share {y.mean():.3f}")
 
 scaled = lambda m: make_pipeline(StandardScaler(), m)
 models = {
@@ -68,46 +74,55 @@ models = {
         random_state=SEED),
 }
 
-# 5 repeats of grouped, stratified 5-fold CV
-splits = [s for rep in range(5)
-          for s in StratifiedGroupKFold(5, shuffle=True, random_state=rep)
-          .split(X_all, y, groups)]
-scoring = {"auc": "roc_auc", "ap": "average_precision",
-           "bal_acc": "balanced_accuracy", "f1": "f1",
-           "brier": "neg_brier_score", "bss": brier_skill_score}
 
-rows = []
-for fs_name, X in feature_sets.items():
-    for name, model in models.items():
-        r = cross_validate(model, X, y, cv=splits, scoring=scoring)
-        rows.append({"features": fs_name, "model": name,
-                     "auc": r["test_auc"].mean(), "auc_std": r["test_auc"].std(),
-                     "avg_precision": r["test_ap"].mean(),
-                     "balanced_acc": r["test_bal_acc"].mean(),
-                     "f1": r["test_f1"].mean(),
-                     "brier": -r["test_brier"].mean(), "brier_std": r["test_brier"].std(),
-                     "brier_skill": r["test_bss"].mean(),
-                     "brier_skill_std": r["test_bss"].std()})
+def main():
+    print(f"{len(X_all)} projects in {groups.nunique()} counties, "
+          f"{X_all.shape[1]} features, canceled share {y.mean():.3f}")
 
-results = (pd.DataFrame(rows).sort_values(["features", "auc"], ascending=[True, False])
-           .reset_index(drop=True))
-print(f"(baseline average precision = canceled share = {y.mean():.3f})")
-print(results.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
-results.to_csv(OUT / "cancel_cv_results.csv", index=False)
+    # 5 repeats of grouped, stratified 5-fold CV
+    splits = [s for rep in range(5)
+              for s in StratifiedGroupKFold(5, shuffle=True, random_state=rep)
+              .split(X_all, y, groups)]
+    scoring = {"auc": "roc_auc", "ap": "average_precision",
+               "bal_acc": "balanced_accuracy", "f1": "f1",
+               "brier": "neg_brier_score", "bss": brier_skill_score}
 
-top = results[results["model"] != "baseline_prior"].sort_values(
-    "auc", ascending=False).iloc[0]
-best, X = top["model"], feature_sets[top["features"]]
-print(f"\nBest by AUC: {best} on '{top['features']}'")
-tr, te = next(StratifiedGroupKFold(4, shuffle=True, random_state=SEED)
-              .split(X, y, groups))  # grouped ~25% hold-out
-m = models[best].fit(X.iloc[tr], y.iloc[tr])
-print(f"Held-out (grouped ~25%) test AUC: "
-      f"{roc_auc_score(y.iloc[te], m.predict_proba(X.iloc[te])[:, 1]):.3f}")
-pi = permutation_importance(m, X.iloc[te], y.iloc[te], scoring="roc_auc",
-                            n_repeats=30, random_state=SEED, n_jobs=1)
-imp = (pd.DataFrame({"feature": X.columns, "importance": pi.importances_mean,
-                     "std": pi.importances_std})
-       .sort_values("importance", ascending=False))
-imp.to_csv(OUT / "cancel_feature_importance.csv", index=False)
-print(imp.head(10).to_string(index=False))
+    rows = []
+    for fs_name, X in feature_sets.items():
+        for name, model in models.items():
+            r = cross_validate(model, X, y, cv=splits, scoring=scoring)
+            rows.append({"features": fs_name, "model": name,
+                         "auc": r["test_auc"].mean(), "auc_std": r["test_auc"].std(),
+                         "avg_precision": r["test_ap"].mean(),
+                         "balanced_acc": r["test_bal_acc"].mean(),
+                         "f1": r["test_f1"].mean(),
+                         "brier": -r["test_brier"].mean(), "brier_std": r["test_brier"].std(),
+                         "brier_skill": r["test_bss"].mean(),
+                         "brier_skill_std": r["test_bss"].std()})
+
+    results = (pd.DataFrame(rows).sort_values(["features", "auc"], ascending=[True, False])
+               .reset_index(drop=True))
+    print(f"(baseline average precision = canceled share = {y.mean():.3f})")
+    print(results.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    results.to_csv(OUT / "cancel_cv_results.csv", index=False)
+
+    top = results[results["model"] != "baseline_prior"].sort_values(
+        "auc", ascending=False).iloc[0]
+    best, X = top["model"], feature_sets[top["features"]]
+    print(f"\nBest by AUC: {best} on '{top['features']}'")
+    tr, te = next(StratifiedGroupKFold(4, shuffle=True, random_state=SEED)
+                  .split(X, y, groups))  # grouped ~25% hold-out
+    m = models[best].fit(X.iloc[tr], y.iloc[tr])
+    print(f"Held-out (grouped ~25%) test AUC: "
+          f"{roc_auc_score(y.iloc[te], m.predict_proba(X.iloc[te])[:, 1]):.3f}")
+    pi = permutation_importance(m, X.iloc[te], y.iloc[te], scoring="roc_auc",
+                                n_repeats=30, random_state=SEED, n_jobs=1)
+    imp = (pd.DataFrame({"feature": X.columns, "importance": pi.importances_mean,
+                         "std": pi.importances_std})
+           .sort_values("importance", ascending=False))
+    imp.to_csv(OUT / "cancel_feature_importance.csv", index=False)
+    print(imp.head(10).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
