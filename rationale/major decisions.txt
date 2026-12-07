@@ -1,2 +1,0 @@
-decided to remove connecticut entirely, since databases are split between the pre and post 2022 county equivalents
-didn't include vote share from Alaska, since the MIT dataset doesn't give it in terms of county-equivalents
