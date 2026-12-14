@@ -546,14 +546,16 @@ of variance in cross-validation and 1\% on held-out data. Part of the problem is
 target itself: 59\% of values are exactly zero and most of the rest cluster at a few
 values, such as $2/3$ for a county with a single operational project. It also mixes
 two different kinds of events, jurisdiction-wide bans and project outcomes, into one
-number. A model has little to learn from such a target, and what it does learn
+number. Additionally, mixing datasets increases the amount of noise in the signal, as each dataset introduces its own error.
+A model has little to learn from such a target, and what it does learn
 (manufacturing share and a handful of small demographic shares) looks more like
-geography than mechanism.
+geography than mechanism. 
+Although the likeness models achieve relatively low error, the effect comes entirely from the increased clustering around 0.
 
 \paragraph{Cancellation tells a coherent story.} Cancellation is more predictable,
 and its top features agree with one another: smaller, lower-income,
 homeowner-heavy counties cancel more projects, while large metro counties with more
-renters, higher incomes and more information-sector workers accept them. This fits
+renters, higher incomes, and more information-sector workers accept them. This fits
 the homevoter hypothesis \citep{fischel2001homevoter}: homeowners have the most to
 lose from the roughly 7\% drop in nearby home values that hyperscale openings bring
 \citep{chia2026spatial}. Large metro counties, by contrast, may absorb another
@@ -591,10 +593,8 @@ The samples are small: 411 counties and 419 projects, only 92 of them canceled, 
 results shift noticeably between cross-validation folds (standard deviations of
 0.06 for both $R^2$ and AUC). The origin of the project list is not fully
 documented, and many bans lacked coordinates and were placed in counties by hand;
-cryptocurrency-only bans have not yet been filtered out of the rejection list.
-Coverage has gaps: Connecticut, Alaska and one invalid county code are missing.
-Important drivers of opposition are not in the data at all, including electricity
-prices, grid capacity and substations, water stress, tax incentives and distance to
+Coverage has gaps: Connecticut and Alaska are missing.
+This paper does not consider many drivers of opposition, including data about electricity, water, tax incentives and distance to
 homes. Working at the county level also hides local decisions, since city and
 township votes are folded into county-wide features. Finally, many features are
 correlated (shares that sum to 100\%, such as owner and renter occupancy), so
